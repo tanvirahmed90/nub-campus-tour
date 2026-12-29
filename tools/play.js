@@ -1,0 +1,24 @@
+// automated playthrough used for testing (paste into the page console)
+window.P0=async()=>{ const G=window.__game,pl=G.pl,log=[],step=()=>G.S().step; const tick=n=>{for(let i=0;i<n;i++)G.tick(.03)};
+const go=(x,z,name)=>{ G.close(); let n=0,best=1e9,st=0; G.keys.add('KeyW'); while(Math.hypot(pl.x-x,pl.z-z)>.55&&n++<1500){ G.view.yaw=Math.atan2(-(x-pl.x),-(z-pl.z)); const d=Math.hypot(pl.x-x,pl.z-z); if(d<best-.05){best=d;st=0}else st++; if(st>25&&st%60<18){G.keys.add('KeyA')}else G.keys.delete('KeyA'); G.keys.has('KeyW')||G.keys.add('KeyW'); G.tick(.03); } G.keys.delete('KeyW');G.keys.delete('KeyA'); tick(5); if(Math.hypot(pl.x-x,pl.z-z)>1)log.push('STUCK '+name+' at '+[pl.x,pl.y,pl.z].map(v=>v.toFixed(1))); };
+return {G,pl,log,step,tick,go}; };
+window.PLAY=async()=>{ const {G,pl,log,step,tick,go}=await P0(); const L=(m)=>log.push(m+' step='+step()+' y='+pl.y.toFixed(1));
+ localStorage.removeItem('nub-tour-1'); G.setStep(0); G.S().fl.length=0; G.warp(-46.6,.04,18.4,Math.PI); tick(20);
+ go(-47.3,14,'gate');log.push('gate a='+G.out.gate.a.toFixed(2));go(-47.3,9,'in gate');go(-49.6,8,'guard'); G.use();tick(5);L('guard');
+ go(-44,6.4,'drive');go(-12,6.4,'drive2');go(0,6,'front');go(0,-6,'plaza');go(0,-13,'deck');L('courtyard');
+ go(0,-24,'sunken');log.push('sunken y='+pl.y.toFixed(2));go(0,-13.5,'back up');
+ go(17.9,-12,'side');go(17.9,-40,'walk');go(21.8,-42.7,'lift door'); 
+ const l=G.lifts.find(l=>l.o.x>0); G.use(); tick(120); go(l.o.x,l.o.z,'in lift'); tick(10); log.push('inside '+l.inside(pl)); l.go(3); tick(400); L('lift3');
+ go(21.8,-42.7,'out'); const r=G.out.rooms.find(r=>r.name==='CSE Lab 1'); go(21.8,r.z,'corr'); go(r.x,r.z,'door'); go(r.x+1.6,r.z,'in lab'); log.push('door open '+Math.max(...G.doors.l.map(d=>d.a)));
+ let t=G.target(); { const p=G.out.pcs.filter(p=>p.name===r.name).sort((a,b)=>Math.hypot(a.x-pl.x,a.z-pl.z)-Math.hypot(b.x-pl.x,b.z-pl.z))[0]; go(p.x+(pl.x>p.x?1:-1)*1.2,p.z,'pc'); } G.use(); await new Promise(r=>setTimeout(r,60)); log.push('panel '+G.panel()); for(const [q,,a] of [[0,0,0],[0,0,1],[0,0,0]]){ const b=[...document.querySelectorAll('#panel button')]; b[a]?.click(); await new Promise(r=>setTimeout(r,1300)); } L('quiz'); G.close();
+ window.__log=log; return log.join('\n'); };
+window.PLAY2=async()=>{ const {G,pl,log,step,tick,go}=await P0(); const L=(m)=>log.push(m+' step='+step()+' y='+pl.y.toFixed(1)); const r=G.out.rooms.find(r=>r.name==='CSE Lab 1');
+ go(r.x+1.6,r.z,'lab door in'); go(21.8,r.z,'corr'); go(21.8,-33.7,'stairs'); for(let k=0;k<2;k++){ go(24.4,-33.7,'st a'); go(32,-33.7,'st b'); go(32,-37.2,'st c'); go(24.4,-37.2,'st d'); if(k<1){go(22,-37.2,'land');go(22,-33.7,'land2');} } L('stairs');
+ const b=G.out.books.find(b=>b.name==='Central Library'), lr=G.out.rooms.find(r=>r.name==='Central Library'); go(21.8,-40,'c'); go(21.8,-47.8,'c2'); go(lr.x,-47.8,'c3'); go(lr.x,-51.5,'lib'); go(b.x,b.z,'book'); G.use(); tick(5); L('book');
+ const c=G.out.cafe, cr=G.out.rooms.find(r=>r.name==='Cafeteria'); G.warp(cr.x,1.2,-47.8,0); tick(5); go(cr.x,-51.2,'cafe'); go(c.x,c.z,'counter'); G.use(); tick(5); L('cha'); G.close();
+ G.warp(9,.03,22,0); tick(5); G.carKey(); tick(3); L('car'); const car=G.pl.car; 
+ const drive=(x,z)=>{let n=0; while(Math.hypot(car.x-x,car.z-z)>5&&n++<900){ let a=Math.atan2(x-car.x,z-car.z)-car.h; a=Math.atan2(Math.sin(a),Math.cos(a)); for(const k of ['KeyA','KeyD','KeyW'])G.keys.delete(k); if(a>.08)G.keys.add('KeyA'); if(a<-.08)G.keys.add('KeyD'); if(Math.abs(car.v)<(Math.abs(a)>.4?4:10))G.keys.add('KeyW'); G.tick(.03);} log.push('drive '+[car.x,car.z].map(v=>v.toFixed(0))+' n='+n)};
+ car.z=22; drive(50,26); drive(66,22); drive(70,0); drive(70,-18); for(const k of ['KeyA','KeyD','KeyW'])G.keys.delete(k); tick(10); L('drive'); G.carKey(); 
+ G.warp(G.ball.x-1.5,.04,G.ball.z,Math.PI/2); Object.assign(G.ball,{x:G.ball.x+34,vx:0}); G.warp(G.ball.x-1.5,.04,G.ball.z,Math.PI/2); G.keys.add('KeyW');G.keys.add('ShiftLeft'); for(let i=0;i<300&&step()===8;i++)G.tick(.03); G.keys.clear(); L('goal');
+ G.warp(33,25.2,-6,0); tick(20); dispatchEvent(new KeyboardEvent('keydown',{code:'KeyC'})); await new Promise(r=>setTimeout(r,500)); log.push('panel '+G.panel()); document.querySelector('#panel [data-x]')?.click(); tick(3); L('photo');
+ const fl=[]; for(const f of [[0,.03,-40],[-33,1.2,-58],[-22,5.2,-47.5],[30,9.2,-9],[0,17.2,-48],[-30,21.2,-25],[36,25.2,-58],[-50,0,-40],[160,0,-80],[-107,0,12]]){ G.warp(f[0]+.4,f[1],f[2]+.4,0); tick(8); fl.push(G.S().fl.length); } log.push('flames '+fl); return log.join('\n'); };

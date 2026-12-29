@@ -1,0 +1,12 @@
+// Downloads the free assets approved for this project (Rocketbox: MIT, Poly Haven: CC0, NUB logo)
+import fs from 'fs';
+const J = u => fetch(u, { headers: { 'user-agent': 'asset-fetch' } }).then(r => r.json()), jobs = [];
+const t = (await J('https://api.github.com/repos/microsoft/Microsoft-Rocketbox/git/trees/master?recursive=1')).tree, RAW = 'https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/master/';
+for (const n of ['Male_Adult_17', 'Male_Adult_10', 'Male_Adult_15', 'Male_Adult_08', 'Female_Adult_06', 'Female_Adult_15', 'Female_Adult_05', 'Security_Male_01'])
+  for (const x of t) if (x.path.startsWith('Assets/') && x.path.includes(`/${n}/`) && (x.path.endsWith(`Export/${n}.fbx`) || /(color|body_normal)\.tga$/i.test(x.path) || (n === 'Male_Adult_17' && /head_normal\.tga$/.test(x.path)))) jobs.push([RAW + encodeURI(x.path), `people/${n}__${x.path.split('/').pop()}`, x.size]);
+for (const n of ['m_walk_neutral', 'm_run_neutral', 'f_walk_neutral', 'm_idle_neutral_01', 'f_idle_neutral_01', 'm_gestic_talk_neutral_01', 'f_gestic_talk_neutral_01', 'm_sit_chair_idle_neutral_01', 'f_sit_chair_idle_neutral_01']) { const x = t.find(x => x.path.endsWith(`/${n}.max.fbx`)); jobs.push([RAW + encodeURI(x.path), `anim/${n}.fbx`, x.size]); }
+for (const a of ['red_brick_03', 'large_grey_tiles', 'concrete_wall_006', 'asphalt_02', 'leafy_grass', 'wood_table_001', 'interior_tiles', 'bark_brown_02']) { const f = await J('https://api.polyhaven.com/files/' + a); for (const k of ['Diffuse', 'nor_gl', 'arm']) { const q = f[k]?.['1k']?.jpg; q && jobs.push([q.url, `tex/${a}_${k}.jpg`, q.size]); } }
+const h = (await J('https://api.polyhaven.com/files/belfast_sunset_puresky')).hdri['2k'].hdr; jobs.push([h.url, 'tex/sunset.hdr', h.size]); jobs.push(['https://www.nub.ac.bd/images/logo.png', 'tex/logo.png', 0]); jobs.push([RAW + 'LICENSE.md', 'people/LICENSE.md', 0]);
+console.log(jobs.length, (jobs.reduce((a, b) => a + b[2], 0) / 1e6).toFixed(0) + ' MB'); let i = 0;
+await Promise.all([...Array(8)].map(async () => { while (i < jobs.length) { const [u, p, s] = jobs[i++], o = 'assets/dl/' + p; if (fs.existsSync(o) && (!s || fs.statSync(o).size === s)) continue; for (let k = 0; k < 3; k++) try { const r = await fetch(u); if (!r.ok) throw r.status; fs.writeFileSync(o, Buffer.from(await r.arrayBuffer())); break; } catch (e) { console.log('retry', p, e); } } }));
+console.log('done');

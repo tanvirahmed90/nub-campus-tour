@@ -1,0 +1,3 @@
+[build]
+  command = "npm run build && mkdir -p dist && cp NUB-Campus-Tour.html dist/index.html"
+  publish = "dist"
