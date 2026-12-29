@@ -55,13 +55,17 @@ export class Physics {
     return hit;
   }
   // March a ray, return free distance (used to keep the camera out of walls)
+  blocked(o, d, t) {
+    const pad = 0.12, x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t;
+    if (y < 0.15) return true;
+    for (const b of this.at(x, z))
+      if (!b.ramp && b.on && !b.car && !b.see && x > b.x0 - pad && x < b.x1 + pad && y > b.y0 - pad && y < b.y1 + pad && z > b.z0 - pad && z < b.z1 + pad) return true;
+    return false;
+  }
   ray(o, d, max) {
-    const pad = 0.12;
-    for (let t = 0.1; t < max; t += 0.12) {
-      const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t;
-      if (y < 0.15) return t;
-      for (const b of this.at(x, z))
-        if (!b.ramp && b.on && !b.car && !b.see && x > b.x0 - pad && x < b.x1 + pad && y > b.y0 - pad && y < b.y1 + pad && z > b.z0 - pad && z < b.z1 + pad) return Math.max(0.05, t - 0.15);
+    for (let t = 0.1; t < max; t += 0.12) if (this.blocked(o, d, t)) { // found a wall: halve the step to get the exact distance, so the camera does not shake
+      let a = Math.max(0, t - 0.12), b = t; for (let i = 0; i < 6; i++) { const m = (a + b) / 2; if (this.blocked(o, d, m)) b = m; else a = m; }
+      return Math.max(0.05, a - 0.03);
     }
     return max;
   }

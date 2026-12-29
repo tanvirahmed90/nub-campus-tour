@@ -7,6 +7,8 @@
 ## Control
 WASD hata/gari, Mouse dekha, Shift dour, Space laf/brake, E kaj, F gari, V first person, C photo, M map, T shomoy, Esc menu
 
+**Phone:** bam dike gol stick diye hata, screen tene charpash dekha, Use / Jump / Car button, upore Menu / Map / Photo. Phone aar kore dhorle bhalo.
+
 ## Code bodlate
 1. Node.js install korun, ei folder-e `npm install`
 2. `src/` er file edit korun

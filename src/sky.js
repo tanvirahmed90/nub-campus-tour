@@ -33,5 +33,6 @@ export class Sky {
     const s = new THREE.Scene(), d = this.dome.clone(); s.add(d); const e = this.pm.fromScene(s, 0, 1, 1000); this.scene.environment = e.texture; this.scene.environmentIntensity = T.env; this.env?.dispose(); this.env = e;
     const n = name === 'Night', u = name === 'Sunset'; this.mats.facade.emissiveIntensity = n ? 1.3 : u ? .45 : 0; this.mats.lamp.emissiveIntensity = n ? 5 : 3.2; this.mats.street.emissiveIntensity = n ? 6 : u ? 3 : .2; this.mats.sign.emissiveIntensity = n ? .7 : .2; this.after?.(name);
   }
-  update(p, t) { this.u.t.value = t; this.dome.position.set(p.x, 0, p.z); const s = 124 / 2048 * 4, x = Math.round(p.x / s) * s, z = Math.round(p.z / s) * s; this.sun.target.position.set(x, p.y, z); this.sun.position.set(x, p.y, z).addScaledVector(this.dir, 150); }
+  update(p, t) { this.u.t.value = t; this.dome.position.set(p.x, 0, p.z); // move the shadow map only in whole shadow pixels, seen from the sun, so shadows do not shimmer
+    const c = this.sun.shadow.camera, s = (c.right - c.left) / this.sun.shadow.mapSize.x * 4, d = this.dir, X = this._x ||= new THREE.Vector3(), Y = this._y ||= new THREE.Vector3(), q = this.sun.target.position; X.set(0, 1, 0).cross(d).normalize(); Y.copy(d).cross(X).normalize(); q.set(p.x, p.y, p.z); const a = q.dot(X), b = q.dot(Y); q.addScaledVector(X, Math.round(a / s) * s - a).addScaledVector(Y, Math.round(b / s) * s - b); this.sun.position.copy(q).addScaledVector(d, 150); }
 }
