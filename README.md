@@ -1,5 +1,7 @@
 # NUB Campus Tour
 
+**Live:** https://nub-campus-tour.netlify.app
+
 **Khelte:** `NUB-Campus-Tour.html` file-e double-click korun (Chrome ba Edge). Internet ba install lage na.
 
 ## Control
